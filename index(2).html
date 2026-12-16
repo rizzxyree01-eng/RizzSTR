@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>RizzStore</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#141414;--line:#303030;--muted:#bdbdbd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:14px/1.5 Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+nav{max-width:1180px;margin:auto;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px;color:#fff;text-decoration:none}
+.links{display:flex;gap:20px;align-items:center}.links a{color:#ddd;text-decoration:none;font-size:12px}
+.wrap{width:min(1180px,90%);margin:auto}
+.hero{padding:76px 0 62px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 85% 30%,#282828 0,#111 28%,#090909 65%)}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#bbb}
+.hero h1{font-size:clamp(42px,8vw,78px);line-height:.98;letter-spacing:-4px;margin:18px 0}
+.hero p{color:#ccc;max-width:480px}
+.btn{border:1px solid #fff;background:#fff;color:#080808;padding:12px 17px;font-weight:700;border-radius:3px}
+.btn.secondary{background:transparent;color:#fff;border-color:#555}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.hero .btn{margin:12px 8px 0 0}
+section{padding:52px 0}
+.head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}
+h2{font-size:26px;letter-spacing:-1px;margin:0}h3{margin:0 0 10px}
+.muted,small{color:var(--muted)}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin-bottom:17px}
+input,select,textarea{width:100%;padding:12px;background:#101010;border:1px solid #454545;color:white;border-radius:3px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);min-width:0}
+.photo{height:190px;background:#202020;display:grid;place-items:center;position:relative;color:#bbb;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;top:10px;left:10px;background:white;color:#090909;padding:5px 8px;font-size:10px;font-weight:bold}
+.body{padding:15px}.spec{display:flex;gap:7px;flex-wrap:wrap;color:#ddd;font-size:11px}.spec span{border:1px solid #444;padding:5px 7px}
+.price{font-size:21px;font-weight:bold;margin:14px 0}
+.rowbtn{display:flex;gap:8px}.rowbtn button{flex:1;font-size:11px;padding:11px 5px}
+.panel{background:#121212;border:1px solid #333;padding:20px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+label{display:block;font-size:12px;color:#ddd;margin:10px 0 5px}
+textarea{min-height:90px;resize:vertical}
+.cartline,.adminline{padding:13px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.cartline:last-child,.adminline:last-child{border:0}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}.dialog{width:min(570px,100%);max-height:90vh;overflow:auto;background:#111;border:1px solid #555;padding:20px}
+.dialogtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.close{background:none;color:white;border:0;font-size:25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:#191919;border:1px solid #333;padding:14px;color:#ccc}.stat b{display:block;color:#fff;font-size:24px}
+.hidden{display:none!important}.empty{padding:35px;text-align:center;color:#aaa}
+footer{border-top:1px solid #333;padding:28px 0;color:#aaa;font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.links{gap:11px}.links a{font-size:11px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.photo{height:215px}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}.formgrid,.stats{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}.links a:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="#top">RizzStore.</a><div class="links"><a href="#katalog">Katalog</a><a href="#penawaran">Jual akun</a><a href="#admin">Admin</a><button class="btn secondary" onclick="openCart()">Keranjang <span id="cartCount">0</span></button></div></nav></header>
+<main id="top">
+<div class="hero"><div class="wrap"><div class="eyebrow">FREE FIRE ACCOUNT MARKETPLACE</div><h1>RIZZSTORE<br>COLLECTION.</h1><p>Pilih akun. Cek detail. Pesan langsung.</p><a href="#katalog"><button class="btn">LIHAT STOK</button></a></div></div>
+<section id="katalog" class="wrap"><div class="head"><div><div class="eyebrow">PRODUK</div><h2>Katalog akun</h2></div><small id="count"></small></div>
+<div class="tools"><input id="search" placeholder="Cari nama akun..." oninput="render()"><select id="rank" onchange="render()"><option value="">Semua rank</option><option>Heroic</option><option>Master</option><option>Diamond</option></select><select id="sort" onchange="render()"><option value="">Urutan terbaru</option><option value="low">Harga termurah</option><option value="high">Harga termahal</option></select></div>
+<div id="products" class="grid"></div><div id="empty" class="empty hidden">Produk tidak ditemukan.</div></section>
+<section id="penawaran" class="wrap"><div class="head"><div><div class="eyebrow">PENAWARAN</div><h2>Jual akun ke RizzStore</h2></div></div>
+<form id="offerForm" class="panel"><div class="formgrid">
+<div><label>Nama</label><input name="name" required></div><div><label>Kontak WhatsApp kamu</label><input name="phone" placeholder="Contoh: 08xxxxxxxxxx" required></div>
+<div><label>Level</label><input name="level" type="number" min="1" required></div><div><label>Rank</label><input name="rank" required></div>
+<div><label>Jumlah skin</label><input name="skins" type="number" min="0" required></div><div><label>Harga yang diminta (Rp)</label><input name="price" type="number" min="1" required></div></div>
+<label>Kolaborasi</label><input name="collab" placeholder="Nama kolaborasi jika ada">
+<label>Deskripsi akun</label><textarea name="description" placeholder="Detail akun..."></textarea>
+<label>Screenshot akun</label><input name="photos" type="file" accept="image/*" multiple>
+<button class="btn" style="margin-top:14px">KIRIM PENAWARAN</button>
+</form></section>
+<section id="admin" class="wrap"><div class="head"><div><div class="eyebrow">PENGELOLAAN</div><h2>Admin toko</h2></div></div>
+<div id="loginBox" class="panel"><label>Password demo</label><input id="adminPass" type="password" placeholder="Password admin demo"><button class="btn" onclick="login()">MASUK</button><p class="muted">Password demo awal: rizzstore123</p></div>
+<div id="dashboard" class="hidden"><div class="stats"><div class="stat">Stok tersedia<b id="stockN">0</b></div><div class="stat">Pesanan<b id="orderN">0</b></div><div class="stat">Penawaran<b id="offerN">0</b></div></div>
+<div class="panel"><h3>Tambah produk</h3><form id="addForm"><label>Nama produk</label><input name="title" required><div class="formgrid"><div><label>Harga</label><input name="price" type="number" required></div><div><label>Level</label><input name="level" type="number" required></div><div><label>Rank</label><input name="rank" required></div><div><label>Jumlah skin</label><input name="skins" type="number" required></div></div><label>Foto produk</label><input name="photo" type="file" accept="image/*"><button class="btn">TAMBAH STOK</button></form></div>
+<h3 style="margin-top:25px">Stok produk</h3><div id="manage"></div><h3 style="margin-top:25px">Pesanan</h3><div id="ordersAdmin"></div><h3 style="margin-top:25px">Penawaran akun</h3><div id="offersAdmin"></div><button class="btn secondary" onclick="logout()">KELUAR</button></div>
+</section>
+</main>
+<footer><div class="wrap"><b>RizzStore.</b><p>Free Fire Account Marketplace</p><small>Transaksi akun memiliki risiko. Pastikan memahami ketentuan layanan game.</small></div></footer>
+<div class="modal" id="modal"><div class="dialog"><div class="dialogtop"><b id="modalTitle">RizzStore</b><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<script>
+const DANA="082354799774";
+const initial=[
+{id:1,title:"Elite Collection 01",level:65,rank:"Heroic",skins:80,price:250000,status:"Tersedia",photo:"",description:"Contoh produk. Ganti dengan detail akun asli."},
+{id:2,title:"Premium Collection 02",level:72,rank:"Master",skins:120,price:450000,status:"Tersedia",photo:"",description:"Contoh produk. Ganti dengan detail akun asli."},
+{id:3,title:"Classic Collection 03",level:48,rank:"Diamond",skins:45,price:150000,status:"Tersedia",photo:"",description:"Contoh produk. Ganti dengan detail akun asli."}
+];
+let products=load("rz_products",initial),cart=load("rz_cart",[]),orders=load("rz_orders",[]),offers=load("rz_offers",[]),admin=false;
+const $=id=>document.getElementById(id),store=()=>{localStorage.setItem("rz_products",JSON.stringify(products));localStorage.setItem("rz_cart",JSON.stringify(cart));localStorage.setItem("rz_orders",JSON.stringify(orders));localStorage.setItem("rz_offers",JSON.stringify(offers))};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rp(n){return "Rp"+Number(n).toLocaleString("id-ID")}
+function fileData(f){return new Promise((res,rej)=>{if(!f||!f.size)return res("");if(f.size>900000){rej(Error("Ukuran setiap foto maksimal 900 KB pada demo ini."));return}let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function pic(p){return p.photo?`<img src="${p.photo}" alt="Foto akun">`:"FOTO AKUN"}
+function card(p){return `<article class="card"><div class="photo">${pic(p)}<span class="pill">${esc(p.status)}</span></div><div class="body"><h3>${esc(p.title)}</h3><div class="spec"><span>Lv ${esc(p.level)}</span><span>${esc(p.rank)}</span><span>${esc(p.skins)} Skin</span></div><div class="price">${rp(p.price)}</div><div class="rowbtn"><button onclick="details(${p.id})">DETAIL</button><button class="btn secondary" ${p.status!=="Tersedia"?"disabled":""} onclick="addCart(${p.id})">+ KERANJANG</button></div></div></article>`}
+function render(){let q=$("search").value.toLowerCase(),r=$("rank").value;let a=products.filter(p=>(p.title+" "+p.rank).toLowerCase().includes(q)&&(!r||p.rank===r));if($("sort").value==="low")a.sort((x,y)=>x.price-y.price);if($("sort").value==="high")a.sort((x,y)=>y.price-x.price);$("products").innerHTML=a.map(card).join("");$("count").textContent=a.length+" PRODUK";$("empty").classList.toggle("hidden",a.length>0);$("cartCount").textContent=cart.length;if(admin)adminRender()}
+function show(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+function details(id){let p=products.find(x=>x.id===id);show(p.title,`<div class="photo">${pic(p)}</div><p>Level: ${esc(p.level)}<br>Rank: ${esc(p.rank)}<br>Skin: ${esc(p.skins)}<br>Status: ${esc(p.status)}</p><p>${esc(p.description)}</p><h2>${rp(p.price)}</h2><button class="btn" onclick="addCart(${p.id});closeModal()">TAMBAH KE KERANJANG</button>`)}
+function addCart(id){let p=products.find(x=>x.id===id);if(!p||p.status!=="Tersedia")return;cart.push(id);store();render();alert("Produk masuk keranjang.")}
+function openCart(){let rows=cart.map((id,i)=>{let p=products.find(x=>x.id===id);return p?`<div class="cartline"><span>${esc(p.title)}<br><small>${rp(p.price)}</small></span><button class="btn secondary" onclick="removeCart(${i})">Hapus</button></div>`:""}).join("");let total=cart.reduce((s,id)=>s+(products.find(p=>p.id===id)?.price||0),0);show("Keranjang",`${rows||"<p>Keranjang kosong.</p>"}<h2>Total: ${rp(total)}</h2>${cart.length?'<button class="btn" onclick="checkout()">LANJUT CHECKOUT</button>':""}`)}
+function removeCart(i){cart.splice(i,1);store();render();openCart()}
+function checkout(){let total=cart.reduce((s,id)=>s+(products.find(p=>p.id===id)?.price||0),0);show("Checkout",`<form id="checkoutForm"><label>Nama pembeli</label><input name="buyer" required><label>Nomor WhatsApp pembeli</label><input name="phone" required placeholder="08xxxxxxxxxx"><div class="panel"><b>Transfer DANA</b><h2>${DANA}</h2><b>Total ${rp(total)}</b></div><p>Transfer manual ke nomor DANA di atas. Setelah itu isi konfirmasi pesanan. Jangan pernah kirim PIN atau OTP.</p><button class="btn">BUAT PESANAN</button></form>`);$("checkoutForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),ids=[...cart];orders.unshift({id:Date.now(),buyer:f.get("buyer"),phone:f.get("phone"),ids,total,status:"Menunggu konfirmasi"});cart=[];store();render();show("Pesanan dibuat",`<p>Pesanan tersimpan di browser ini.</p><div class="panel">Transfer DANA: <b>${DANA}</b><br>Total: <b>${rp(total)}</b></div><p>Kirim bukti transfer langsung ke penjual melalui kontak yang disepakati. Pembayaran belum diverifikasi otomatis.</p><button class="btn" onclick="closeModal()">SELESAI</button>`)}}
+$("offerForm").onsubmit=async e=>{e.preventDefault();try{let f=new FormData(e.target),photos=[];for(let x of f.getAll("photos"))if(x.size)photos.push(await fileData(x));offers.unshift({id:Date.now(),name:f.get("name"),phone:f.get("phone"),level:f.get("level"),rank:f.get("rank"),skins:f.get("skins"),price:f.get("price"),collab:f.get("collab"),description:f.get("description"),photos,status:"Baru"});store();e.target.reset();alert("Penawaran tersimpan pada browser ini.");}catch(err){alert(err.message)}};
+function login(){if($("adminPass").value==="rizzstore123"){admin=true;$("loginBox").classList.add("hidden");$("dashboard").classList.remove("hidden");adminRender()}else alert("Password demo salah.")}
+function logout(){admin=false;$("dashboard").classList.add("hidden");$("loginBox").classList.remove("hidden")}
+$("addForm").onsubmit=async e=>{e.preventDefault();try{let f=new FormData(e.target),photo=await fileData(f.get("photo"));products.unshift({id:Date.now(),title:f.get("title"),price:+f.get("price"),level:f.get("level"),rank:f.get("rank"),skins:f.get("skins"),photo,status:"Tersedia",description:""});store();e.target.reset();render()}catch(err){alert(err.message)}};
+function adminRender(){$("stockN").textContent=products.filter(p=>p.status==="Tersedia").length;$("orderN").textContent=orders.length;$("offerN").textContent=offers.length;$("manage").innerHTML=products.map(p=>`<div class="adminline"><span>${esc(p.title)}<br><small>${rp(p.price)} · ${p.status}</small></span><span><button class="btn secondary" onclick="toggleStock(${p.id})">Status</button> <button class="btn secondary" onclick="delProduct(${p.id})">Hapus</button></span></div>`).join("");$("ordersAdmin").innerHTML=orders.map(o=>`<div class="adminline"><span>${esc(o.buyer)} · ${rp(o.total)}<br><small>${esc(o.phone)} · ${esc(o.status)}</small></span><button class="btn secondary" onclick="orderStatus(${o.id})">Tandai selesai</button></div>`).join("")||"<small>Belum ada pesanan.</small>";$("offersAdmin").innerHTML=offers.map(o=>`<div class="adminline"><span>${esc(o.name)} · Lv ${esc(o.level)} · ${esc(o.rank)}<br><small>${rp(o.price)} · ${esc(o.status)}</small><br>${o.photos.map(s=>`<img src="${s}" style="width:55px;height:55px;object-fit:cover;margin:5px 5px 0 0">`).join("")}</span><button class="btn secondary" onclick="offerStatus(${o.id})">Tandai direview</button></div>`).join("")||"<small>Belum ada penawaran.</small>"}
+function toggleStock(id){let p=products.find(x=>x.id===id);p.status=p.status==="Tersedia"?"Terjual":"Tersedia";store();render()}
+function delProduct(id){if(confirm("Hapus produk ini?")){products=products.filter(x=>x.id!==id);store();render()}}
+function orderStatus(id){let o=orders.find(x=>x.id===id);o.status="Selesai";store();adminRender()}
+function offerStatus(id){let o=offers.find(x=>x.id===id);o.status="Sudah direview";store();adminRender()}
+render();
+</script>
+</body>
+</html>
